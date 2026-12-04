@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light dark;
+  --ink: #1f2328;
+  --muted: #5b6470;
+  --paper: #f6f4ef;
+  --card: #ffffff;
+  --accent: #b45309;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+
+.hero h1 {
+  margin: 0.25rem 0;
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.lede {
+  color: var(--muted);
+  max-width: 38rem;
+  line-height: 1.55;
+}
+
+.card {
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--card);
+  border: 1px solid #e4dfd6;
+  border-radius: 0.75rem;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.ok {
+  color: #166534;
+}
+
+.bad {
+  color: #b91c1c;
+}

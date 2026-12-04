@@ -1,0 +1,6 @@
+# The supplied data files are read-only inputs. Do not let Git normalise them.
+data/** -text
+
+*.py text eol=lf
+*.md text eol=lf
+output/** text eol=lf
