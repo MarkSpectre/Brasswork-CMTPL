@@ -20,7 +20,7 @@ Phases 0–3 are implemented (offline pipeline end-to-end).
 | 3. Offline drafting (no network) | Done |
 | 4. Local model drafting | Next |
 | 5. Local model evaluation | Planned |
-| 6. React + Flask review app | Planned |
+| 6. React + Flask review app | Done (local) |
 | 7. Gemini final run and comparison | Planned |
 | 8. Docs, recording, `v1.0` tag | Planned |
 
@@ -48,6 +48,16 @@ pip install -r requirements-dev.txt
 ```
 
 On macOS/Linux use `source .venv/bin/activate`.
+
+## Run the review app (Phase 6)
+
+```powershell
+python -m webapp
+# open http://127.0.0.1:5000
+```
+
+The Flask app serves the built React UI from `webapp/frontend/dist` and the JSON API from `/api/*`.
+Decisions are stored in SQLite (`review.db` by default) and can be exported as CSV.
 
 ## Run the pipeline
 
