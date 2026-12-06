@@ -75,3 +75,41 @@ through.
 **Change:** added a small transparent hint list for obvious non-English cases
 (e.g. "me encanta", "mi abuelo") while keeping the ASCII-letter heuristic.
 This is a baseline only; the model drafter will be evaluated separately.
+
+### 7. Local LLM calls timed out / produced unusable drafts
+
+The first local-model smoke run (qwen2.5:1.5b-instruct-q4_K_M via Ollama on a
+2-core CPU) hit the 120s client timeout and fell back to offline drafts for all
+samples. A direct Ollama `/api/chat` call also showed the first request can be
+slow while the model loads.
+
+**Change:** increased the client timeout to 300s, kept per-application fallback
+(so one slow/bad model call never fails the whole run), and recorded latency in
+eval output. The local eval showed ~50s+ per draft on this machine, which is why
+Gemini is used for the final full run.
+
+### 8. Small local model over-tagged and returned imperfect JSON-shaped content
+
+The 1.5B local model produced advisory drafts, but evaluation showed low
+precision (micro F1 0.473, exact match 0.133 over 30 samples): it tended to
+over-tag and occasionally include weak/odd evidence. This confirmed the need
+for strict post-processing.
+
+**Change:** kept normalization/validation in code: allowed-tag filtering,
+needs_review forced on rule fail/unclear, evidence quotes accepted only when
+they are exact substrings of the source fields, malformed model output falls
+back to a safe offline draft. The measured local metrics were saved in
+`output/eval_local.json`.
+
+### 9. .env was not auto-loaded and PowerShell env loading added quotes
+
+The pipeline originally read `LLM_*` only from `os.environ`; running
+`python -m pipeline` did not load `.env` automatically. During debugging I also
+loaded `.env` manually in PowerShell and accidentally preserved quote characters,
+which made `run_meta.json` record a quoted model name. This would have made the
+"set .env then run" flow unreliable.
+
+**Change:** added `load_dotenv()` in CLI/eval/webapp entrypoints (safe no-op if
+python-dotenv is unavailable), and documented `.env` usage in README. The final
+run metadata should be checked after a Gemini run to confirm the intended model
+host/name.

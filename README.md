@@ -8,21 +8,14 @@ decision in the review web app.
 > **AI drafts. A person decides.** Nothing in this project makes a decision about
 > an applicant automatically.
 
-## Status
+## What is included
 
-Phases 0–3 are implemented (offline pipeline end-to-end).
-
-| Phase | Status |
-|---|---|
-| 0. Repository scaffold | Done |
-| 1. Validation, rejected lines, repeat applicants | Done |
-| 2. Deterministic rule checks | Done |
-| 3. Offline drafting (no network) | Done |
-| 4. Local model drafting | Next |
-| 5. Local model evaluation | Planned |
-| 6. React + Flask review app | Done (local) |
-| 7. Gemini final run and comparison | Planned |
-| 8. Docs, recording, `v1.0` tag | Planned |
+- `pipeline/` — CLI pipeline (validation, supersession, deterministic rule checks, advisory drafts)
+- `webapp/` — Flask JSON API + React review UI (served by Flask)
+- `output/` — generated artefacts from a real model run
+- `DESIGN.md` — design rationale (how it works, model input, human role, limits)
+- `AI_LOG.md` — AI tool use and concrete cases where AI was wrong/changed
+- `CHANGELOG.md` — phase-by-phase changes
 
 ## Data is read-only
 
@@ -34,9 +27,7 @@ folder.
 ## Requirements
 
 - Python 3.11+
-- Node 20+ only for rebuilding the React frontend (the final app will serve a
-  prebuilt bundle)
-- Ollama for the local-model bonus
+- Node 20+ only if you want to rebuild the React frontend (a prebuilt bundle is included in `webapp/frontend/dist`)
 
 Install Python dependencies:
 
@@ -49,26 +40,18 @@ pip install -r requirements-dev.txt
 
 On macOS/Linux use `source .venv/bin/activate`.
 
-## Run the review app (Phase 6)
-
-```powershell
-python -m webapp
-# open http://127.0.0.1:5000
-```
-
-The Flask app serves the built React UI from `webapp/frontend/dist` and the JSON API from `/api/*`.
-Decisions are stored in SQLite (`review.db` by default) and can be exported as CSV.
-
 ## Run the pipeline
 
-```powershell
-python -m pipeline --input data --output output
-```
-
-Offline mode uses no network/model calls and produces deterministic drafts:
+Offline mode (no network/model calls, deterministic drafts):
 
 ```powershell
 python -m pipeline --input data --output output --offline
+```
+
+Model mode (uses `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` from the environment or `.env`):
+
+```powershell
+python -m pipeline --input data --output output
 ```
 
 The pipeline writes:
@@ -79,78 +62,82 @@ The pipeline writes:
 | `output/superseded.csv` | `application_id, replaced_by` |
 | `output/current_applications.jsonl` | Valid current applications, one object per line |
 | `output/rule_checks.csv` | Deterministic `area_open/age/induction/availability` checks |
-| `output/drafts.jsonl` | Advisory drafts (offline baseline for now) |
-| `output/run_meta.json` | Run counts and metadata |
+| `output/drafts.jsonl` | Advisory drafts (one per current application) |
+| `output/run_meta.json` | Run counts and metadata (includes model/mode) |
 
-## Tests
-
-```powershell
-python -m pytest
-```
-
-## Model plan
-
-The first model run uses a local Ollama model, so the local-model bonus and its
-measurements are recorded before switching to Gemini:
-
-1. Local: `qwen2.5:1.5b-instruct-q4_K_M` (fallback to
-   `qwen2.5:3b-instruct-q4_K_M` only if the smoke test shows poor structured
-   output).
-2. Record tag/review metrics, run-to-run stability, and latency in
-   `output/eval_local.md`.
-3. Switch the same OpenAI-compatible client to Gemini through environment
-   variables and run the final evaluation. The final `output/` comes from the
-   Gemini run; `output/eval.md` compares both.
-
-Environment variables (never commit a real key):
+## Run the review app
 
 ```powershell
-$env:LLM_BASE_URL="http://127.0.0.1:11434/v1"
-$env:LLM_MODEL="qwen2.5:1.5b-instruct-q4_K_M"
-$env:LLM_API_KEY="ollama"
+python -m webapp
+# open http://127.0.0.1:5000
 ```
 
-For Gemini, set `LLM_BASE_URL` to
-`https://generativelanguage.googleapis.com/v1beta/openai/`, choose a model
-available to your key, and set `LLM_API_KEY` to your Gemini key. See
-`.env.example`.
+The Flask app serves the built React UI from `webapp/frontend/dist` and the JSON API from `/api/*`.
+Decisions are stored in SQLite (`review.db` by default, gitignored) and can be exported as CSV (`/api/export/decisions.csv`).
 
-## Folder layout
+To rebuild the frontend (optional):
 
-```text
-data/                  read-only supplied inputs
-pipeline/              CLI pipeline
-webapp/                Flask API + React frontend
-tests/                 pipeline and API tests
-scripts/               smoke tests
-output/                generated artefacts
-docs/                  demo recording / notes
+```powershell
+cd webapp/frontend
+npm install
+npm run build
 ```
 
-## Data handling rules used in Phase 1
+## Run tests
 
-- A required application has an `application_id`, an applicant name, at least one
-  of email/phone, and at least one requested area. Missing required fields send
-  the line to `rejected.csv`; the run continues.
-- Malformed JSON does not stop the run. The application id is recovered
-  best-effort with a regex for `rejected.csv`.
-- Repeat applications are grouped by application id and by stable person keys:
-  name + date of birth, phone + date of birth, email + date of birth, or
-  name + phone/email when date of birth is missing.
-- Email alone is **not** an identity key: a family inbox is shared by two
-  different applicants in the supplied data.
-- The latest submission wins. Equal timestamps are broken by the later input
-  line. Earlier valid submissions go to `superseded.csv`.
+```powershell
+python -m pytest -q
+```
 
-See `DESIGN.md` for the full rationale.
+## Models used
 
-## Git workflow
+The same OpenAI-compatible client is used for local and Gemini runs; only env vars change.
 
-Work happens on feature branches and is merged through pull requests. Two
-versions are tagged: `v0.1` (offline pipeline end to end) and `v1.0` (final).
-See `CHANGELOG.md` for the history.
+### Local model (measured first)
 
-## Licence / data
+- Model: `qwen2.5:1.5b-instruct-q4_K_M` via Ollama
+- Endpoint: `http://127.0.0.1:11434/v1` (OpenAI-compatible)
+- CPU-only machine (2 cores), so latency is high; timeout set to 300s per request.
+- Evaluation (30 labelled samples, 1 run): see `output/eval_local.json` / `output/eval_local.md`.
 
-The people and the makerspace are fictional. This repository is a take-home
-exercise, not a production system.
+### Gemini (final model)
+
+Configure in `.env` (or environment variables). Do **not** commit a real key.
+
+```env
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_MODEL=<gemini-model-available-to-your-key>
+LLM_API_KEY=<your-gemini-key>
+```
+
+After setting Gemini env vars, run the final pipeline and evaluation:
+
+```powershell
+python -m pipeline --input data --output output
+python -m pipeline.evaluate --sample data/labelled_sample.jsonl --output output/eval_gemini.md --json-output output/eval_gemini.json --runs 1 --label gemini
+```
+
+The final `output/` in the submission should come from the Gemini/model run. `output/run_meta.json` records the model, mode, and counts for the last run.
+
+> **Current run note:** the last recorded model run in this workspace used the local Ollama model (`qwen2.5:1.5b-instruct-q4_K_M`, see `output/run_meta.json`) because `.env` was still pointing to the local endpoint at run time. Re-run the two commands above after setting Gemini values in `.env` to produce the final Gemini `output/` and `eval_gemini.*`.
+
+## Evaluation
+
+- Offline baseline: `output/eval_offline.json` / `output/eval_offline.md`
+- Local Ollama: `output/eval_local.json` / `output/eval_local.md`
+- Gemini (after final run): `output/eval_gemini.json` / `output/eval_gemini.md`
+- Comparison: `output/eval.md` (local vs Gemini, from measured JSONs)
+
+Metrics reported: tag exact match, mean Jaccard, macro/micro F1, needs-review accuracy/precision/recall/F1, latency (mean/median/p95/min/max).
+
+## Screen recording
+
+A <=3 minute screen recording of the review app in use should be placed in `docs/` (or linked here).
+
+- Recording file/link: `docs/` (add `demo.mp4` or paste a link here before submission)
+
+## Repo / submission notes
+
+- `data/` is read-only and unchanged.
+- No API keys are committed (`.env` is gitignored; `.env.example` is provided).
+- If the repo is private, invite GitHub user `Sekiro825`.

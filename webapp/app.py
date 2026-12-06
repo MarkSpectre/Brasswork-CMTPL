@@ -16,6 +16,13 @@ from .routes import api
 
 
 def create_app(*, output_dir: str | Path | None = None, db_path: str | Path | None = None) -> Flask:
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv()
+    except Exception:
+        pass
+
     app = Flask(__name__, static_folder=None)
 
     try:
