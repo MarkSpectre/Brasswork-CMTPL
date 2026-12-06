@@ -45,3 +45,6 @@ class RunResult:
     superseded: int
     current: int
     output_dir: Path
+    rule_checks: int = 0
+    drafts: int = 0
+    draft_mode: str = "offline"

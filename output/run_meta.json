@@ -1,16 +1,19 @@
 {
   "tool": "brasswork-review-pipeline",
   "version": "0.1.0",
-  "phase": 1,
-  "generated_at": "2026-12-04T17:11:20+00:00",
+  "phase": 3,
+  "generated_at": "2026-12-06T13:37:44+00:00",
   "input_dir": "D:\\college stuff(vidyalankar)\\Resume Projects\\Brasswork_Take_Home_Task\\data",
   "output_dir": "D:\\college stuff(vidyalankar)\\Resume Projects\\Brasswork_Take_Home_Task\\output",
   "offline": true,
+  "draft_mode": "offline",
   "counts": {
     "lines_total": 210,
     "valid_submissions": 207,
     "rejected": 3,
     "superseded": 2,
-    "current": 205
+    "current": 205,
+    "rule_checks": 968,
+    "drafts": 205
   }
 }

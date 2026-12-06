@@ -54,3 +54,24 @@ implementation against `data/applications.jsonl` produced the actual result:
 
 **Change:** tests and `run_meta.json` now assert/record the measured counts; no
 counts are hand-typed into the README as if they came from a script.
+
+### 5. Age conflict was a test mistake (fail vs unclear)
+
+I wrote a rule test expecting APP-45073's age check to be `unclear` because the
+stated age (19) conflicts with DOB-derived age (15). The rule engine correctly
+returned `fail` because the applicant is under 16 for ELEC and no guardian was
+provided; the mismatch is still recorded in the detail.
+
+**Change:** fixed the test to assert `fail` and to require the mismatch note in
+the detail. This keeps the concrete safety failure visible while preserving the
+conflict signal for reviewers.
+
+### 6. Offline non-English detection missed ASCII Spanish
+
+The first offline drafter flagged non-English text only when it contained
+non-ASCII letters. The S30 sample is Spanish but entirely ASCII, so it slipped
+through.
+
+**Change:** added a small transparent hint list for obvious non-English cases
+(e.g. "me encanta", "mi abuelo") while keeping the ASCII-letter heuristic.
+This is a baseline only; the model drafter will be evaluated separately.

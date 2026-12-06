@@ -1,16 +1,30 @@
-"""Phase 1 orchestration: validate, dedupe, and write the current outputs."""
+"""Pipeline orchestration.
+
+Phases implemented here:
+- Phase 1: validate, dedupe, write rejected/superseded/current outputs.
+- Phase 2: deterministic rule checks against areas.json.
+- Phase 3: offline advisory drafts (no network/model calls).
+"""
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from . import __version__
 from .config import PipelineConfig
+from .drafting.offline import draft_all
 from .identity import dedupe
 from .io_utils import write_csv, write_json, write_jsonl
 from .models import RunResult
+from .rules import evaluate_all
 from .validation import read_applications
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def run_pipeline(
@@ -18,12 +32,18 @@ def run_pipeline(
     output_dir: str | Path,
     offline: bool = False,
 ) -> RunResult:
-    """Run validation and supersession and write Phase 1 output files."""
+    """Run the pipeline and write output files.
+
+    The CLI contract accepts --offline now; Phase 3 uses it to force the
+    deterministic offline drafter. A real model provider will be wired in later
+    phases while keeping the same outputs.
+    """
 
     config = PipelineConfig.create(input_dir, output_dir, offline)
     valid, rejected = read_applications(config.applications_path)
     current, superseded = dedupe(valid)
 
+    # Phase 1 outputs
     write_csv(
         config.rejected_path,
         ["line_number", "application_id", "reason"],
@@ -49,26 +69,41 @@ def run_pipeline(
         ),
     )
 
-    write_jsonl(
-        config.current_applications_path,
-        (application.data for application in current),
+    current_records = [application.data for application in current]
+    write_jsonl(config.current_applications_path, current_records)
+
+    # Phase 2: deterministic rule checks
+    areas_payload = _read_json(config.areas_path)
+    rule_checks = evaluate_all(current_records, areas_payload)
+    write_csv(
+        config.rule_checks_path,
+        ["application_id", "area_id", "check", "result", "detail"],
+        (check.as_row() for check in rule_checks),
     )
+
+    # Phase 3: offline draft (always available; no network calls).
+    # Later phases will select a real model when not offline and env is set.
+    drafts = draft_all(current_records, rule_checks, areas_payload)
+    write_jsonl(config.drafts_path, drafts)
 
     total_lines = len(valid) + len(rejected)
     run_meta = {
         "tool": "brasswork-review-pipeline",
         "version": __version__,
-        "phase": 1,
+        "phase": 3,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "input_dir": str(config.input_dir),
         "output_dir": str(config.output_dir),
         "offline": config.offline,
+        "draft_mode": "offline",
         "counts": {
             "lines_total": total_lines,
             "valid_submissions": len(valid),
             "rejected": len(rejected),
             "superseded": len(superseded),
             "current": len(current),
+            "rule_checks": len(rule_checks),
+            "drafts": len(drafts),
         },
     }
     write_json(config.run_meta_path, run_meta)
@@ -80,4 +115,7 @@ def run_pipeline(
         superseded=len(superseded),
         current=len(current),
         output_dir=config.output_dir,
+        rule_checks=len(rule_checks),
+        drafts=len(drafts),
+        draft_mode="offline",
     )

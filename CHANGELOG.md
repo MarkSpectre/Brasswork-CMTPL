@@ -12,15 +12,20 @@ All notable changes to this project are recorded here.
 - Phase 1: line-by-line JSONL validation, `rejected.csv`, repeat-applicant
   identity matching, `superseded.csv`, `current_applications.jsonl`, and
   `run_meta.json`.
-- Phase 1 tests for malformed input, missing required fields, duplicate ids,
-  changed-contact reapplications, shared family email, timestamp ties, and the
-  output-folder guard.
+- Phase 2: deterministic rule checks (`area_open`, `age`, `induction`,
+  `availability`) with timezone-aware availability comparison and induction
+  expiry boundary handling.
+- Phase 3: offline advisory drafter (no network) producing `drafts.jsonl`;
+  conservative flags for prompt-injection, non-English, safety/health notes, and
+  missing/unclear rule checks.
+- Tests for rule boundaries, offline drafting safety cases, and end-to-end real
+  data output counts.
 
 ### Notes
 
 - `data/` remains read-only. Generated files are written only to `output/`.
-- `rule_checks.csv`, `drafts.jsonl`, the review app, evaluation, and the tagged
-  releases are still to come.
+- Local-model drafting, evaluation, React+Flask review app, Gemini run, and
+  final release are still to come.
 
 ## [0.1.0] - TBD
 

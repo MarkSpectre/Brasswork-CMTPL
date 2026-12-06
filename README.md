@@ -10,15 +10,15 @@ decision in the review web app.
 
 ## Status
 
-Phase 0 (scaffold) and Phase 1 (validation and supersession) are implemented.
+Phases 0–3 are implemented (offline pipeline end-to-end).
 
 | Phase | Status |
 |---|---|
 | 0. Repository scaffold | Done |
 | 1. Validation, rejected lines, repeat applicants | Done |
-| 2. Deterministic rule checks | Next |
-| 3. Offline drafting and `v0.1` tag | Planned |
-| 4. Local model drafting | Planned |
+| 2. Deterministic rule checks | Done |
+| 3. Offline drafting (no network) | Done |
+| 4. Local model drafting | Next |
 | 5. Local model evaluation | Planned |
 | 6. React + Flask review app | Planned |
 | 7. Gemini final run and comparison | Planned |
@@ -55,23 +55,22 @@ On macOS/Linux use `source .venv/bin/activate`.
 python -m pipeline --input data --output output
 ```
 
-Offline mode will be fully wired in Phase 3. The flag is already accepted so the
-eventual CLI contract does not change:
+Offline mode uses no network/model calls and produces deterministic drafts:
 
 ```powershell
 python -m pipeline --input data --output output --offline
 ```
 
-Phase 1 writes:
+The pipeline writes:
 
 | File | Contents |
 |---|---|
 | `output/rejected.csv` | `line_number, application_id, reason` |
 | `output/superseded.csv` | `application_id, replaced_by` |
 | `output/current_applications.jsonl` | Valid current applications, one object per line |
+| `output/rule_checks.csv` | Deterministic `area_open/age/induction/availability` checks |
+| `output/drafts.jsonl` | Advisory drafts (offline baseline for now) |
 | `output/run_meta.json` | Run counts and metadata |
-
-The final version will also write `rule_checks.csv` and `drafts.jsonl`.
 
 ## Tests
 

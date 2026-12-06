@@ -98,11 +98,36 @@ Staff see the original application, the code's rule results, and the draft, then
 choose to book an induction, ask for information, or decline with a reason.
 Decision history is append-only and stored separately from the draft.
 
+## Rule checks (Phase 2)
+
+The four required checks are deterministic:
+
+- `area_open`: pass for open areas, fail for closed areas (e.g. LASER), unclear
+  for unknown areas (e.g. ROBOTICS).
+- `age`: uses DOB-derived age at `areas.json` `as_of` (2026-12-01). Stated age is
+  not trusted; a mismatch is recorded. Under-minimum is fail. Missing
+  guardian when under `guardian_below` is fail. The guardian requirement lives in
+  the `age` check because the output contract has no separate guardian row.
+- `induction`: pass only when a matching induction exists and is not expired
+  (completed_on + 365 days >= as_of). Expired/missing induction is fail;
+  malformed date is unclear.
+- `availability`: compares applicant windows to area open slots after converting
+  into the area's slot timezone. Missing timezone/windows or unknown timezone is
+  unclear. Cross-midnight windows are split.
+
+## Offline draft (Phase 3)
+
+The offline drafter is a conservative baseline with no network calls. It uses
+transparent keyword rules for tags, forces `needs_review` for empty text,
+instruction-like/prompt-injection text, obvious non-English text, safety/health
+notes, missing/failed/unclear rule checks, or low-confidence classification.
+Evidence quotes are exact substrings from the source fields.
+
 ## Limitations / later phases
 
-- Age/induction/availability checks are Phase 2.
-- Offline and model drafting are Phases 3–7.
+- Local-model drafting and evaluation are Phases 4–5.
 - The web app is Phase 6.
+- Gemini final run/comparison is Phase 7.
 - The model input will be minimised: no name, email, phone, emergency contact, or
   guardian contact is sent to the model.
 - Prompt injection in applicant free text is treated as data, not instructions;

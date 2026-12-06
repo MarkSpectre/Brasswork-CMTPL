@@ -45,7 +45,7 @@ def read_csv_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def test_pipeline_writes_all_phase_one_files(tmp_path):
+def test_pipeline_writes_all_phase_outputs(tmp_path):
     input_dir = make_input(
         tmp_path,
         [
@@ -63,9 +63,13 @@ def test_pipeline_writes_all_phase_one_files(tmp_path):
     assert result.rejected == 0
     assert result.superseded == 1
     assert result.current == 2
+    assert result.rule_checks == 8  # 2 current apps * 1 area * 4 checks
+    assert result.drafts == 2
     assert (output_dir / "rejected.csv").is_file()
     assert (output_dir / "superseded.csv").is_file()
     assert (output_dir / "current_applications.jsonl").is_file()
+    assert (output_dir / "rule_checks.csv").is_file()
+    assert (output_dir / "drafts.jsonl").is_file()
     assert (output_dir / "run_meta.json").is_file()
 
     assert read_csv_rows(output_dir / "superseded.csv") == [
@@ -85,7 +89,11 @@ def test_pipeline_writes_all_phase_one_files(tmp_path):
         "rejected": 0,
         "superseded": 1,
         "current": 2,
+        "rule_checks": 8,
+        "drafts": 2,
     }
+    assert meta["phase"] == 3
+    assert meta["draft_mode"] == "offline"
 
 
 def test_bad_line_does_not_stop_the_run(tmp_path):
@@ -154,6 +162,8 @@ def test_real_data_counts_match_the_measured_result(tmp_path):
     assert result.rejected == 3
     assert result.superseded == 2
     assert result.current == 205
+    assert result.drafts == 205
+    assert result.rule_checks > 0
 
     rejected = read_csv_rows(tmp_path / "output" / "rejected.csv")
     assert {row["line_number"] for row in rejected} == {"38", "116", "156"}
@@ -164,3 +174,18 @@ def test_real_data_counts_match_the_measured_result(tmp_path):
         ("APP-41327", "APP-41327"),
         ("APP-76366", "APP-24485"),
     }
+
+    rule_rows = read_csv_rows(tmp_path / "output" / "rule_checks.csv")
+    assert len(rule_rows) == result.rule_checks
+    assert {row["check"] for row in rule_rows} == {"area_open", "age", "induction", "availability"}
+    assert {row["result"] for row in rule_rows}.issubset({"pass", "fail", "unclear"})
+
+    draft_lines = (tmp_path / "output" / "drafts.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(draft_lines) == 205
+    draft_ids = {json.loads(line)["application_id"] for line in draft_lines}
+    current_ids = {
+        json.loads(line)["application_id"]
+        for line in (tmp_path / "output" / "current_applications.jsonl").read_text(encoding="utf-8").splitlines()
+    }
+    assert draft_ids == current_ids
+

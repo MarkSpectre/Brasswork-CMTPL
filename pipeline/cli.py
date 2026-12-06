@@ -15,8 +15,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m pipeline",
         description=(
-            "Validate Brasswork Makerspace applications and keep the latest "
-            "submission for each applicant."
+            "Validate Brasswork Makerspace applications, run deterministic rule "
+            "checks, and produce advisory review drafts."
         ),
     )
     parser.add_argument(
@@ -71,6 +71,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Rejected: {result.rejected} -> {result.output_dir / 'rejected.csv'}")
     print(f"Superseded: {result.superseded} -> {result.output_dir / 'superseded.csv'}")
     print(f"Current applications: {result.current} -> {result.output_dir / 'current_applications.jsonl'}")
+    print(f"Rule checks: {result.rule_checks} -> {result.output_dir / 'rule_checks.csv'}")
+    print(f"Drafts ({result.draft_mode}): {result.drafts} -> {result.output_dir / 'drafts.jsonl'}")
     print(f"Run metadata: {result.output_dir / 'run_meta.json'}")
 
     if args.verbose:
