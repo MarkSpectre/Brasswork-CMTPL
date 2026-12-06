@@ -30,3 +30,5 @@ Thumbs.db
 # Temporary output files
 output/*.tmp
 output/.~*
+tmp_llm_smoke/
+

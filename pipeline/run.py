@@ -15,6 +15,8 @@ from typing import Any
 
 from . import __version__
 from .config import PipelineConfig
+from .drafting.llm import LLMConfig
+from .drafting.model import draft_all_llm
 from .drafting.offline import draft_all
 from .identity import dedupe
 from .io_utils import write_csv, write_json, write_jsonl
@@ -81,21 +83,30 @@ def run_pipeline(
         (check.as_row() for check in rule_checks),
     )
 
-    # Phase 3: offline draft (always available; no network calls).
-    # Later phases will select a real model when not offline and env is set.
-    drafts = draft_all(current_records, rule_checks, areas_payload)
+    # Drafts: offline by default/when requested; LLM when env is configured.
+    draft_mode = "offline"
+    llm_config = None if config.offline else LLMConfig.from_env()
+    if llm_config is None:
+        drafts = draft_all(current_records, rule_checks, areas_payload)
+        draft_mode = "offline"
+    else:
+        drafts = draft_all_llm(current_records, rule_checks, llm_config)
+        draft_mode = "llm"
+
     write_jsonl(config.drafts_path, drafts)
 
     total_lines = len(valid) + len(rejected)
     run_meta = {
         "tool": "brasswork-review-pipeline",
         "version": __version__,
-        "phase": 3,
+        "phase": 5 if draft_mode == "llm" else 3,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "input_dir": str(config.input_dir),
         "output_dir": str(config.output_dir),
         "offline": config.offline,
-        "draft_mode": "offline",
+        "draft_mode": draft_mode,
+        "llm_model": llm_config.model if llm_config else None,
+        "llm_base_url_host": (llm_config.endpoint.split("/")[2] if llm_config and "://" in llm_config.endpoint else None),
         "counts": {
             "lines_total": total_lines,
             "valid_submissions": len(valid),
@@ -117,5 +128,5 @@ def run_pipeline(
         output_dir=config.output_dir,
         rule_checks=len(rule_checks),
         drafts=len(drafts),
-        draft_mode="offline",
+        draft_mode=draft_mode,
     )
