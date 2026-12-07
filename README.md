@@ -100,33 +100,34 @@ The same OpenAI-compatible client is used for local and Gemini runs; only env va
 - CPU-only machine (2 cores), so latency is high; timeout set to 300s per request.
 - Evaluation (30 labelled samples, 1 run): see `output/eval_local.json` / `output/eval_local.md`.
 
-### Gemini (final model)
+### Gemini (final model, used for final `output/`)
+
+- Model: `gemini-3-flash-preview` (Google AI Studio key, OpenAI-compatible endpoint)
+- Endpoint: `https://generativelanguage.googleapis.com/v1beta/openai/`
 
 Configure in `.env` (or environment variables). Do **not** commit a real key.
 
 ```env
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-LLM_MODEL=<gemini-model-available-to-your-key>
+LLM_MODEL=gemini-3-flash-preview
 LLM_API_KEY=<your-gemini-key>
 ```
 
-After setting Gemini env vars, run the final pipeline and evaluation:
+Commands used for the final run:
 
 ```powershell
 python -m pipeline --input data --output output
 python -m pipeline.evaluate --sample data/labelled_sample.jsonl --output output/eval_gemini.md --json-output output/eval_gemini.json --runs 1 --label gemini
 ```
 
-The final `output/` in the submission should come from the Gemini/model run. `output/run_meta.json` records the model, mode, and counts for the last run.
-
-> **Current run note:** the last recorded model run in this workspace used the local Ollama model (`qwen2.5:1.5b-instruct-q4_K_M`, see `output/run_meta.json`) because `.env` was still pointing to the local endpoint at run time. Re-run the two commands above after setting Gemini values in `.env` to produce the final Gemini `output/` and `eval_gemini.*`.
+The final `output/` in this repo comes from the Gemini run (`output/run_meta.json` records model/mode/counts).
 
 ## Evaluation
 
 - Offline baseline: `output/eval_offline.json` / `output/eval_offline.md`
 - Local Ollama: `output/eval_local.json` / `output/eval_local.md`
-- Gemini (after final run): `output/eval_gemini.json` / `output/eval_gemini.md`
-- Comparison: `output/eval.md` (local vs Gemini, from measured JSONs)
+- Gemini (final): `output/eval_gemini.json` / `output/eval_gemini.md`
+- Comparison (local vs Gemini, from measured JSONs): `output/eval.md`
 
 Metrics reported: tag exact match, mean Jaccard, macro/micro F1, needs-review accuracy/precision/recall/F1, latency (mean/median/p95/min/max).
 

@@ -39,6 +39,7 @@
 - `data/` remains read-only. Generated files are written only to `output/`.
 - Local model measured: `qwen2.5:1.5b-instruct-q4_K_M` (Ollama). See
   `output/eval_local.json`.
-- Final Gemini run: set Gemini values in `.env`, rerun pipeline + eval to
-  regenerate `output/` and produce `output/eval_gemini.*` / `output/eval.md`.
+- Final Gemini run completed with `gemini-3-flash-preview` (Google AI Studio,
+  OpenAI-compatible endpoint). Final `output/` and `output/eval_gemini.*` are
+  from that run; comparison is in `output/eval.md`.
 - Screen recording (<=3 min) to be added in `docs/` or linked from README.
