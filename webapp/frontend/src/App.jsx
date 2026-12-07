@@ -156,6 +156,7 @@ export default function App() {
   const [decisionFilter, setDecisionFilter] = useState('')
   const [needsReview, setNeedsReview] = useState('')
   const [ruleFilter, setRuleFilter] = useState('')
+  const [showFilters, setShowFilters] = useState(true)
 
   const [decision, setDecision] = useState('request_info')
   const [reason, setReason] = useState('')
@@ -225,6 +226,14 @@ export default function App() {
   const draft = detail?.draft
   const checks = detail?.rule_checks || []
   const requestedAreas = Array.isArray(selectedApp?.requested_areas) ? selectedApp.requested_areas : []
+  const activeFilterCount = [q, decisionFilter, needsReview, ruleFilter].filter(Boolean).length
+
+  function clearFilters() {
+    setQ('')
+    setDecisionFilter('')
+    setNeedsReview('')
+    setRuleFilter('')
+  }
 
   return (
     <div className="app">
@@ -251,15 +260,22 @@ export default function App() {
 
       {error && <div className="banner banner-error" role="alert">{error}</div>}
 
-      <div className="workspace">
-        <aside className="panel list-panel">
-          <div className="panel-header">
-            <div>
-              <h2>Applications</h2>
-              <p className="muted small">{items.length} shown</p>
-            </div>
+      <section className="panel filter-bar">
+        <div className="filter-bar-header">
+          <div className="filter-bar-title">
+            <h2>Filters</h2>
+            <span className="muted small">{items.length} applications shown</span>
+            {activeFilterCount > 0 && <span className="pill pill-accent">{activeFilterCount} active</span>}
           </div>
-          <div className="filters">
+          <div className="filter-bar-actions">
+            {activeFilterCount > 0 && <button type="button" className="btn btn-secondary btn-sm" onClick={clearFilters}>Clear filters</button>}
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowFilters((v) => !v)}>
+              {showFilters ? 'Hide filters' : 'Show filters'}
+            </button>
+          </div>
+        </div>
+        {showFilters && (
+          <div className="filters filters-horizontal">
             <label className="input-label">Search
               <input className="input" placeholder="Name, ID, summary..." value={q} onChange={(e) => setQ(e.target.value)} />
             </label>
@@ -287,6 +303,17 @@ export default function App() {
                 <option value="pass">Has passes</option>
               </select>
             </label>
+          </div>
+        )}
+      </section>
+
+      <div className="workspace">
+        <aside className="panel list-panel">
+          <div className="panel-header list-panel-header">
+            <div>
+              <h2>Applications</h2>
+              <p className="muted small">Select an application to review</p>
+            </div>
           </div>
 
           <div className="list">
