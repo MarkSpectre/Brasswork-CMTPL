@@ -1,12 +1,14 @@
 {
   "tool": "brasswork-review-pipeline",
   "version": "0.1.0",
-  "phase": 3,
-  "generated_at": "2026-12-06T13:37:44+00:00",
+  "phase": 5,
+  "generated_at": "2026-12-07T07:08:58+00:00",
   "input_dir": "D:\\college stuff(vidyalankar)\\Resume Projects\\Brasswork_Take_Home_Task\\data",
   "output_dir": "D:\\college stuff(vidyalankar)\\Resume Projects\\Brasswork_Take_Home_Task\\output",
-  "offline": true,
-  "draft_mode": "offline",
+  "offline": false,
+  "draft_mode": "llm",
+  "llm_model": "gemini-3-flash-preview",
+  "llm_base_url_host": "generativelanguage.googleapis.com",
   "counts": {
     "lines_total": 210,
     "valid_submissions": 207,

@@ -256,6 +256,13 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv()
+    except Exception:
+        pass
+
     parser = argparse.ArgumentParser(prog="python -m pipeline.evaluate")
     parser.add_argument("--sample", default="data/labelled_sample.jsonl")
     parser.add_argument("--output", default="output/eval_local.md")

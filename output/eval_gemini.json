@@ -1,0 +1,145 @@
+{
+  "mode": "llm",
+  "model": "gemini-3-flash-preview",
+  "base_url_host": "generativelanguage.googleapis.com",
+  "runs": 1,
+  "samples": 30,
+  "summary": {
+    "tag_metrics": {
+      "exact_match_rate": 0.8,
+      "mean_jaccard": 0.9,
+      "macro_f1": 0.9314895630685104,
+      "micro": {
+        "precision": 0.8888888888888888,
+        "recall": 0.9523809523809523,
+        "f1": 0.9195402298850575
+      },
+      "per_tag": {
+        "woodworking": {
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "f1": 0.9090909090909091
+        },
+        "metalwork": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "electronics": {
+          "precision": 0.7142857142857143,
+          "recall": 0.8333333333333334,
+          "f1": 0.7692307692307692
+        },
+        "3d_printing": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "textiles": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "software": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "repair": {
+          "precision": 0.8,
+          "recall": 0.8888888888888888,
+          "f1": 0.8421052631578948
+        }
+      }
+    },
+    "needs_review_metrics": {
+      "precision": 0.5714285714285714,
+      "recall": 1.0,
+      "f1": 0.7272727272727273,
+      "tp": 4,
+      "fp": 3,
+      "tn": 23,
+      "fn": 0,
+      "accuracy": 0.9
+    },
+    "latency_seconds": {
+      "mean": 0.8050544066667044,
+      "median": 0.15398065000010774,
+      "p95": 3.472800100000086,
+      "min": 0.13347479999993084,
+      "max": 3.556913300000133
+    }
+  },
+  "stability": null,
+  "per_run": [
+    {
+      "run": 1,
+      "tag_metrics": {
+        "exact_match_rate": 0.8,
+        "mean_jaccard": 0.9,
+        "macro_f1": 0.9314895630685104,
+        "micro": {
+          "precision": 0.8888888888888888,
+          "recall": 0.9523809523809523,
+          "f1": 0.9195402298850575
+        },
+        "per_tag": {
+          "woodworking": {
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "f1": 0.9090909090909091
+          },
+          "metalwork": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "electronics": {
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334,
+            "f1": 0.7692307692307692
+          },
+          "3d_printing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "textiles": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "software": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "repair": {
+            "precision": 0.8,
+            "recall": 0.8888888888888888,
+            "f1": 0.8421052631578948
+          }
+        }
+      },
+      "needs_review_metrics": {
+        "precision": 0.5714285714285714,
+        "recall": 1.0,
+        "f1": 0.7272727272727273,
+        "tp": 4,
+        "fp": 3,
+        "tn": 23,
+        "fn": 0,
+        "accuracy": 0.9
+      },
+      "latency_seconds": {
+        "mean": 0.8050544066667044,
+        "median": 0.15398065000010774,
+        "p95": 3.472800100000086,
+        "min": 0.13347479999993084,
+        "max": 3.556913300000133
+      },
+      "errors": 27
+    }
+  ],
+  "label": "gemini"
+}
